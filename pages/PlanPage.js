@@ -89,26 +89,17 @@ export default class PlanPage extends BasePage {
   async fillPlanForm(planDetail) {
     const { planTitle, description, monthlyPrice, yearlyPrice } = planDetail;
 
-    if (planTitle) {
-      await this.planTitleInput.clear();
-      await this.planTitleInput.type(planTitle);
-    }
+    await this.planTitleInput.clear();
+    await this.planTitleInput.type(planTitle);
 
-    if (description) {
-      await this.descriptionInput.press("ControlOrMeta+a");
-      await this.descriptionInput.type(description);
-    }
+    await this.descriptionInput.press("ControlOrMeta+a");
+    await this.descriptionInput.type(description);
 
-    if (monthlyPrice) {
-      await this.monthlyPriceInput.clear();
-      await this.monthlyPriceInput.type(monthlyPrice);
-    }
+    await this.monthlyPriceInput.clear();
+    await this.monthlyPriceInput.type(monthlyPrice);
 
-    if (yearlyPrice) {
-      await this.yearlyPriceInput.clear();
-      await this.yearlyPriceInput.type(yearlyPrice);
-    }
-  }
+    await this.yearlyPriceInput.clear();
+    await this.yearlyPriceInput.type(yearlyPrice);  }
 
   //   Edit Plan
   async editPlanDetails(planDetail) {

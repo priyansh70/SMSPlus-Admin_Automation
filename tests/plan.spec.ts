@@ -75,7 +75,7 @@ test.describe("Admin Panel - Plan Tests", () => {
     await planPage.clickEdit();
     await planPage.fillPlanForm({ planTitle: "", description: "", monthlyPrice: "", yearlyPrice: "" });
     await planPage.addButton.click();
-
+    await expect(page.getByText(/is required/i).first()).toBeVisible();
     await expect(planPage.successMessage).not.toBeVisible();
   });
 

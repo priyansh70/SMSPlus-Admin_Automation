@@ -51,7 +51,7 @@ test.describe("Admin Panel - Version Management Tests", () => {
     await versionManagementPage.clickAddButton();
     await versionManagementPage.saveButton.click();
 
-    await expect(page.getByText(/required|please enter|cannot be blank|invalid/i).first()).toBeVisible();
+    await expect(page.getByText(/is required/i).first()).toBeVisible();
   });
 
   // Search Version
