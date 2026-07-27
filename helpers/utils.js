@@ -1,10 +1,7 @@
-import { Page, expect } from "@playwright/test";
-import { PhoneNumberUtil } from "google-libphonenumber";
+import pkg from "google-libphonenumber";
 import { faker } from "@faker-js/faker";
-import fs from "fs";
-import path from "path";
-import { configDotenv } from "dotenv";
-configDotenv();
+
+const { PhoneNumberUtil } = pkg;
 
 // const BASE_WEB_URL = process.env.BASE_WEB_URL;
 // // ==================== HELPER FUNCTIONS ====================
@@ -135,48 +132,33 @@ export function generateUSNumber() {
 //   return { firstName, lastName, email };
 // }
 
-// export async function fillMaskedPhoneInput(page, phoneNumber) {
-//   await page.waitForTimeout(1000); // Ensure input is ready
-//   const phoneInput = page.getByPlaceholder("718-123-4567");
-//   await phoneInput.click();
-//   await phoneInput.clear();
-
-//   // Type each digit with delay to allow auto-formatting
-//   for (const digit of phoneNumber) {
-//     await phoneInput.type(digit, { delay: 50 });
-//   }
-
-//   // Additional wait for auto-formatting to complete
-//   await page.waitForTimeout(3000);
-// }
-
 export async function generateUserDetails() {
-  // Fill profile details with random data
   // const firstName = faker.person.firstName();
   const firstName = "Automation";
   const lastName = faker.person.lastName();
-  const email =
-    firstName +
-    "." +
-    lastName +
-    Math.floor(Math.random() * 10000) +
-    "@yopmail.com";
+  const email = `${firstName}.${lastName}${Math.floor(
+    Math.random() * 10000,
+  )}@yopmail.com`.toLowerCase();
   return { firstName, lastName, email };
 }
 
-export function genereteAdminDetails() {
-  const password = "Error@123"
+export function generateAdminDetails() {
+  const password = "Error@123";
 
   const adminDetails = {
-    firstName: faker.person.firstName().replace(/[^a-zA-Z]/g, " "),
+    // firstName: faker.person.firstName().replace(/[^a-zA-Z]/g, " "),
+    firstName: "Automation",
     lastName: faker.person.lastName().replace(/[^a-zA-Z]/g, " "),
-    email: faker.internet.email(),
+    email: faker.internet.email({ domain: "yopmail.com" }).toLowerCase(),
     password,
     confirmPassword: password,
   };
 
   return adminDetails;
 }
+
+// Maintain backward-compatible export name if older tests reference the typo.
+export const genereteAdminDetails = generateAdminDetails;
 
 export function generateRandomCountryData() {
   const countryData = {
@@ -192,8 +174,10 @@ export function generateRandomDeviceData() {
   const suffix = `${Math.random().toString(36).replace(/[^a-z]/g, "").substring(0, 8)}`;
   const deviceData = {
     deviceName: faker.helpers.arrayElement(['Apple', 'Samsung', 'Google', 'OnePlus', 'Xiaomi', 'Sony']) + " " + suffix,
-    osVersion: faker.system.semver(),
-    osCheckInstructions: faker.lorem.sentence(),
+    osVersion: faker.helpers.fake(
+      '{{number.int({"min": 1, "max": 9})}}.{{number.int(15)}}.{{number.int(15)}}'
+    ),
+    osCheckInstructions: "Automation Test Instructions " + suffix,
   };
   return deviceData;
 }
@@ -250,7 +234,6 @@ export function generateVersionData() {
     version: `3.0.${Math.floor(Math.random() * 100)}`,
     versionType: faker.helpers.arrayElement(["With Registration", "Without Registration"]),
     apkFilePath: "test-app.apk",
-    notes: faker.lorem.sentence(),
+    notes: "Automation Test Version " + suffix,
   };
 }
-

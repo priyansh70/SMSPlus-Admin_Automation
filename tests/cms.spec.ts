@@ -1,43 +1,19 @@
-import {
-    test,
-    expect,
-    chromium,
-    Browser,
-    BrowserContext,
-    Page,
-} from "@playwright/test";
+import { test, expect } from "@playwright/test";
 import CmsPage from "../pages/CmsPage";
-import loginAdmin from "../helpers/loginAdmin";
 import { generateCmsData } from "../helpers/utils";
 
-let browser: Browser;
-let context: BrowserContext;
-let page: Page;
 let cmsPage: CmsPage;
 
-
 test.describe("Admin Panel - CMS Tests", () => {
-    test.beforeAll(async () => {
-        browser = await chromium.launch();
-        context = await browser.newContext();
-        page = await context.newPage();
-        await loginAdmin(page);
+    test.beforeEach(async ({ page }) => {
         cmsPage = new CmsPage(page);
-    });
-
-    test.beforeEach(async () => {
+        await cmsPage.goto(process.env.ADMIN_PANEL_URL);
         await cmsPage.goToCmsManagement();
         await page.waitForLoadState("networkidle", { timeout: 30000 });
     });
 
-    test.afterAll(async () => {
-        if (browser) {
-            await browser.close();
-        }
-    });
-
     // Add CMS
-    test("should add a cms successfully", async () => {
+    test("should add a cms successfully", async ({ page }) => {
         const cmsData = generateCmsData();
 
         await cmsPage.clickAddLink();
@@ -48,7 +24,7 @@ test.describe("Admin Panel - CMS Tests", () => {
     });
 
     // Edit CMS
-    test("should edit a CMS successfully", async () => {
+    test("should edit a CMS successfully", async ({ page }) => {
         const cmsData = generateCmsData();
         await cmsPage.clickAddLink();
         await cmsPage.addCms(cmsData);
@@ -72,7 +48,7 @@ test.describe("Admin Panel - CMS Tests", () => {
     });
 
     // Search CMS - by title
-    test("should search for a cms successfully", async () => {
+    test("should search for a cms successfully", async ({ page }) => {
         const cmsData = generateCmsData();
         await cmsPage.clickAddLink();
         await cmsPage.addCms(cmsData);

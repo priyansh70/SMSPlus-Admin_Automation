@@ -24,7 +24,7 @@ export default class BlacklistManagementPage extends BasePage {
     this.addButton = page.getByRole("button", { name: /add|update|save/i });
     this.cancelButton = page.getByRole("button", { name: /cancel/i });
     this.confirmDeleteButton = page.getByRole("button", {
-      name: /confirm delete|delete|yes, delete i  t|yes delete/i,
+      name: /confirm delete|delete|'Yes, Delete It'/i,
     });
     this.OkButtonOnDeletePopup = page.getByRole('button', { name: 'OK', exact: true });
 
@@ -36,8 +36,8 @@ export default class BlacklistManagementPage extends BasePage {
     this.errorMessage = page.getByText(/required|invalid|please enter|cannot be blank/i).first();
 
     // Table actions
-    this.editButton = page.locator('a[title="Edit"], button[title="Edit"], a:has-text("Edit"), button:has-text("Edit")').first();
-    this.deleteButton = page.locator('a[title="Delete"], button[title="Delete"], a:has-text("Delete"), button:has-text("Delete")').first();
+    this.editButton = page.locator('a[title="Edit"]').first();
+    this.deleteButton = page.locator('a[title="Delete"]').first();
     
   }
 
@@ -139,31 +139,36 @@ export default class BlacklistManagementPage extends BasePage {
       await this.searchInput.waitFor({ state: "visible" });
       await this.searchInput.fill(searchValue);
       await this.clickSearch();
-      await this.searchInput.clear();
       await this.page.waitForLoadState("networkidle", { timeout: 30000 });
-      await this.page.waitForTimeout(1000);
+
+      const rowLocator = this.tableBody.locator('tr').filter({ hasText: searchValue });
+      await rowLocator.first().waitFor({ state: 'visible', timeout: 15000 });
+
+      await this.searchInput.clear();
     }
   }
 
   async verifyBlacklistVisible(searchData) {
-
     if (searchData.email) {
-      await this.page.getByText(searchData.email).waitFor({ state: "visible", timeout: 10000 });
+      const row = this.tableBody.locator('tr').filter({ hasText: searchData.email });
+      await row.first().waitFor({ state: 'visible', timeout: 10000 });
     }
 
     if (searchData.phoneNumber) {
-      await this.page.getByText(searchData.phoneNumber).waitFor({ state: "visible", timeout: 10000 });
+      const row = this.tableBody.locator('tr').filter({ hasText: searchData.phoneNumber });
+      await row.first().waitFor({ state: 'visible', timeout: 10000 });
     }
   }
 
   async verifyBlacklistNotVisible(searchData) {
-
     if (searchData.email) {
-      await expect(this.page.getByText(searchData.email)).not.toBeVisible({ timeout: 10000 });
+      const row = this.tableBody.locator('tr').filter({ hasText: searchData.email });
+      await expect(row.first()).not.toBeVisible({ timeout: 10000 });
     }
 
     if (searchData.phoneNumber) {
-      await expect(this.page.getByText(searchData.phoneNumber)).not.toBeVisible({ timeout: 10000 });
+      const row = this.tableBody.locator('tr').filter({ hasText: searchData.phoneNumber });
+      await expect(row.first()).not.toBeVisible({ timeout: 10000 });
     }
   }
 }

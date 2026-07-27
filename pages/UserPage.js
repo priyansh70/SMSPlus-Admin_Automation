@@ -95,27 +95,20 @@ export default class UserPage extends BasePage {
 
     if (isNoArgs) {
       // Get first row's email to use as the search identifier
-      console.log(
-        "No search criteria provided, using first row's email for search.",
-      );
+   
       const firstRowEmail = await this.page
         .locator("#userDataTable tbody tr:first-child td:nth-child(4)")
-        .innerText();
-
-      console.log(`First row email: ${firstRowEmail.trim()}`);
+        .innerText();   
 
       await this.tableEmailInput.waitFor({ state: "visible" });
       await this.tableEmailInput.type(firstRowEmail.trim());
 
       await this.searchButton.click();
+
+      const rowLocator = this.page.locator('#userDataTable tbody tr').filter({ hasText: firstRowEmail.trim() });
+      await rowLocator.first().waitFor({ state: 'visible', timeout: 15000 });
+
       await this.tableEmailInput.clear();
-
-      await this.page
-        .getByText(firstRowEmail.trim())
-        .first()
-        .waitFor({ state: "visible" });
-
-      await this.page.waitForTimeout(1000); // Wait for search results to be fully rendered
       return;
     }
 
@@ -142,7 +135,6 @@ export default class UserPage extends BasePage {
     }
 
     await this.searchButton.click();
-
     await this.tableEmailInput.clear();
     await this.tablePhoneNumberInput.clear();
     await this.tableFirstNameInput.clear();
@@ -150,8 +142,8 @@ export default class UserPage extends BasePage {
 
     // Verify results using the most specific identifier available
     const verifyText = mobileNumber || email || firstName || lastName;
-    await this.page.getByText(verifyText).waitFor({ state: "visible" });
-    await this.page.waitForTimeout(1000); // Wait for search results to be fully rendered
+    const rowLocator = this.page.locator('table tbody tr').filter({ hasText: verifyText });
+    await rowLocator.first().waitFor({ state: 'visible', timeout: 15000 });
   }
 
   // fill form fields

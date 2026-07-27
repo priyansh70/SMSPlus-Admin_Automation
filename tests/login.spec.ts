@@ -1,7 +1,8 @@
 import { test, expect } from "@playwright/test";
 import LoginPage from "../pages/LoginPage";
-import { configDotenv } from "dotenv";
-configDotenv();
+
+test.use({ storageState: undefined });
+
 const ADMIN_PANEL_URL = process.env.ADMIN_PANEL_URL;
 const EMAIL = process.env.ADMIN_EMAIL;
 const PASSWORD = process.env.ADMIN_PASSWORD;
@@ -9,7 +10,7 @@ const PASSWORD = process.env.ADMIN_PASSWORD;
 test.describe("Login Page Tests", () => {
   test.beforeEach(async ({ page }) => {
     const loginPage = new LoginPage(page);
-    await loginPage.goto(ADMIN_PANEL_URL);
+    await loginPage.goto(ADMIN_PANEL_URL + "Account/Login");
   });
 
   test("User can login with valid credentials", async ({ page }) => {

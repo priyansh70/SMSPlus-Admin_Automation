@@ -3,11 +3,19 @@
   "version": "1.0.0",
   "description": "",
   "main": "index.js",
-  "scripts": {},
+  "scripts": {
+    "test": "npx playwright test",
+    "test:headed": "npx playwright test --headed",
+    "test:chromium": "npx playwright test --project=chromium --headed",
+    "test:report": "npx playwright show-report",
+    "report:allure:generate": "allure generate allure-results -o allure-report --clean",
+    "report:allure:open": "allure open allure-report",
+    "prepare": "npx playwright install --with-deps"
+  },
   "keywords": [],
   "author": "",
-  "license": "ISC",
-  "type": "commonjs",
+  "license": "MIT",
+  "type": "module",
   "devDependencies": {
     "@playwright/test": "^1.61.0",
     "@types/node": "^25.9.3",
@@ -16,8 +24,6 @@
   "dependencies": {
     "@faker-js/faker": "^10.4.0",
     "dotenv": "^17.4.2",
-    "fs": "^0.0.1-security",
-    "google-libphonenumber": "^3.2.44",
-    "path": "^0.12.7"
+    "google-libphonenumber": "^3.2.44"
   }
 }
