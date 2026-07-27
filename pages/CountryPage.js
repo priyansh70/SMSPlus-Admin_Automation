@@ -1,4 +1,4 @@
-import BasePage from "./BasePage";
+import BasePage from "./BasePage.js";
 
 export default class CountryPage extends BasePage {
   constructor(page) {
@@ -86,9 +86,10 @@ export default class CountryPage extends BasePage {
   // Fill Form
   async fillForm(countryData, type = "add") {
     if (type === "edit") {
-      await this.countryPhoneCodeInput.fill("");
-      await this.countryNameInput.fill("");
-      await this.countryCodeInput.fill("");
+      await this.countryPhoneCodeInput.clear();
+      await this.countryNameInput.clear();
+      await this.countryCodeInput.clear();
+      await this.page.waitForTimeout(500); // Wait for the fields to clear
     }
 
     if (countryData.countryName) {
@@ -119,9 +120,9 @@ export default class CountryPage extends BasePage {
 
   // Edit Country
   async editCountry(countryData) {
-    await this.page.waitForTimeout(1000); // Wait for form to load
+    await this.countryNameInput.waitFor({ state: 'visible', timeout: 10000 });
     await this.fillForm(countryData, "edit");
-    await this.page.waitForTimeout(1000); // Wait for form to load
+    await this.page.waitForLoadState("networkidle", { timeout: 30000 });
     await this.clickAddButton();
   }
 
@@ -129,19 +130,18 @@ export default class CountryPage extends BasePage {
   async searchInTable(countryName) {
     if (countryName) {
       await this.tableCountryNameInput.waitFor({ state: "visible" });
-      await this.tableCountryNameInput.type(countryName);
+      await this.tableCountryNameInput.type(countryName, { delay: 100 });
     }
-
+    // Trigger search (press Enter as no explicit search button)
     await this.tableCountryNameInput.press("Enter");
     await this.page.waitForLoadState("networkidle", { timeout: 30000 });
+    await this.page.waitForTimeout(1000); // Wait for the table to update
 
-    // Clear input for unique identifier for verify results
+    const rowLocator = this.page.locator('table tbody tr').filter({ hasText: countryName });
+    await rowLocator.first().waitFor({ state: 'visible', timeout: 15000 });
+
     if (countryName) await this.tableCountryNameInput.clear();
-    await this.page
-      .getByText(countryName)
-      .first()
-      .waitFor({ state: "visible" });
-      await this.page.waitForTimeout(1000); // Wait for search results to load
-    await this.page.waitForLoadState("networkidle", { timeout: 30000 });
+
+    
   }
 }

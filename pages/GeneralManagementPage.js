@@ -1,4 +1,4 @@
-import BasePage from "./BasePage";
+import BasePage from "./BasePage.js";
 
 export default class GeneralManagementPage extends BasePage {
   constructor(page) {
@@ -18,7 +18,9 @@ export default class GeneralManagementPage extends BasePage {
     // Buttons
     this.addButton = page.getByRole("button", { name: /add|update/i });
     this.cancelButton = page.getByRole("button", { name: /cancel/i });
-    
+    this.confirmButton = page.getByRole("button", { name: /confirm|ok|yes|delete/i }).first();
+    this.OkButtonOnDeletePopup = page.getByRole('button', { name: 'OK', exact: true });
+
     // Settings list - all rows with delete buttons
     this.settingRows = page.locator('input[name$=".SettingName"]');
   }
@@ -63,35 +65,24 @@ export default class GeneralManagementPage extends BasePage {
    */
   async getAllSettingsWithDeleteButtons() {
     const settings = [];
-    const keyInputs = this.page.locator('input[name$=".SettingName"]');
-    const count = await keyInputs.count();
+
+    const rows = this.page.locator('#fields-container .field-group');
+    const count = await rows.count();
 
     for (let i = 0; i < count; i++) {
-      const keyInput = keyInputs.nth(i);
-      const keyValue = await keyInput.inputValue();
-      
-      // Get the form containing this input
-      const form = keyInput.locator("xpath=ancestor::form");
-      
-      // Try to find delete button - look for:
-      // 1. Button with trash icon (svg with trash class)
-      // 2. Button with delete text
-      // 3. Button with trash/delete data attribute
-      // 4. Red delete button (usually has danger class or red background)
-      let deleteButton = form.locator('button svg.fa-trash, button .fa-trash, button [class*="trash"]').first();
-      
-      // If not found, try looking for buttons with specific patterns
-      if (await deleteButton.count() === 0) {
-        // Look for any button that might be a delete button based on styling or position
-        deleteButton = form.locator('button:has(svg)').last();
-      }
+      const row = rows.nth(i);
+
+      const keyInput = row.locator('input[name$=".SettingName"]');
+      const deleteButton = row.locator('button.delete-btn');
 
       settings.push({
         index: i,
-        keyName: keyValue,
-        keyInput: keyInput,
-        deleteButton: deleteButton,
+        keyName: await keyInput.inputValue(),
+        keyInput,
+        deleteButton,
+        canDelete: await deleteButton.isVisible(),
       });
+      await this.page.waitForTimeout(500); // Small delay to ensure stability
     }
 
     return settings;
@@ -116,30 +107,31 @@ export default class GeneralManagementPage extends BasePage {
     const setting = await this.findSettingByKeyName(keyName);
 
     if (!setting) {
-      console.log(`Setting with key "${keyName}" not found`);
       return false;
     }
 
     try {
       // Scroll into view if needed
       await setting.deleteButton.scrollIntoViewIfNeeded();
-      
+
       // Wait for delete button to be visible and clickable
       await setting.deleteButton.waitFor({ state: "visible" });
       await setting.deleteButton.click();
 
       // Wait for potential confirmation dialog
       try {
-        const confirmButton = this.page.getByRole("button", { name: /confirm|ok|yes|delete/i }).first();
-        await confirmButton.waitFor({ state: "visible", timeout: 3000 });
-        await confirmButton.click();
+        await this.confirmButton.waitFor({ state: "visible", timeout: 3000 });
+        await this.confirmButton.click();
+
+        await this.OkButtonOnDeletePopup.waitFor({ state: "visible" });
+        await this.OkButtonOnDeletePopup.click();
       } catch (e) {
         // No confirmation dialog, deletion might be immediate
       }
 
       return true;
     } catch (error) {
-      console.log(`Error deleting setting "${keyName}": ${error.message}`);
+
       return false;
     }
   }
@@ -171,8 +163,8 @@ export default class GeneralManagementPage extends BasePage {
     const keyInputs = this.page.locator('input[name$=".SettingName"]');
     const count = await keyInputs.count();
 
-    console.log(`\n========== General Settings (Total: ${count}) ==========`);
-    
+
+
     for (let i = 0; i < count; i++) {
       const keyInput = keyInputs.nth(i);
       const keyValue = await keyInput.inputValue();
@@ -180,10 +172,6 @@ export default class GeneralManagementPage extends BasePage {
         .locator('input[name$=".SettingValue"]')
         .nth(i);
       const settingValue = await valueInput.inputValue();
-      
-      console.log(`${i + 1}. Key: "${keyValue}" | Value: "${settingValue}"`);
     }
-    
-    console.log(`=============================================\n`);
   }
 }

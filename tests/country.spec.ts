@@ -1,17 +1,6 @@
-import {
-  test,
-  expect,
-  chromium,
-  Browser,
-  BrowserContext,
-  Page,
-} from "@playwright/test";
+import { test, expect } from "@playwright/test";
 import CountryPage from "../pages/CountryPage";
-import loginAdmin from "../helpers/loginAdmin";
 
-let browser: Browser;
-let context: BrowserContext;
-let page: Page;
 let countryPage: CountryPage;
 
 const countryData = {
@@ -31,15 +20,9 @@ const updatedCountryData = {
 test.describe("Admin Panel - Country Tests", () => {
   test.describe.configure({ mode: "serial" });
 
-  test.beforeAll(async () => {
-    browser = await chromium.launch();
-    context = await browser.newContext();
-    page = await context.newPage();
-    await loginAdmin(page);
+  test.beforeEach(async ({ page }) => {
     countryPage = new CountryPage(page);
-  });
-
-  test.beforeEach(async () => {
+    await countryPage.goto(process.env.ADMIN_PANEL_URL);
     await countryPage.goToCountryManagement();
     await page.waitForLoadState("networkidle", { timeout: 30000 });
   });

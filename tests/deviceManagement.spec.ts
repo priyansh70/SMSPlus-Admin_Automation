@@ -1,36 +1,15 @@
-import {
-    test,
-    expect,
-    chromium,
-    Browser,
-    BrowserContext,
-    Page,
-} from "@playwright/test";
+import { test, expect } from "@playwright/test";
 import DeviceManagementPage from "../pages/DeviceManagementPage";
-import loginAdmin from "../helpers/loginAdmin";
 import { generateRandomDeviceData } from "../helpers/utils";
 
-let browser: Browser;
-let context: BrowserContext;
-let page: Page;
 let deviceManagementPage: DeviceManagementPage;
 
 test.describe("Admin Panel - Device Management Tests", () => {
-    test.beforeAll(async () => {
-        browser = await chromium.launch();
-        context = await browser.newContext();
-        page = await context.newPage();
-        await loginAdmin(page);
+    test.beforeEach(async ({ page }) => {
         deviceManagementPage = new DeviceManagementPage(page);
-    });
-
-    test.beforeEach(async () => {
+        await deviceManagementPage.goto(process.env.ADMIN_PANEL_URL);
         await deviceManagementPage.goToDeviceManagement();
         await page.waitForLoadState("networkidle", { timeout: 30000 });
-    });
-
-    test.afterAll(async () => {
-        await browser.close();
     });
 
     // Add Device  
@@ -43,7 +22,7 @@ test.describe("Admin Panel - Device Management Tests", () => {
     });
 
     // Edit Device
-    test("should edit a device successfully", async () => {
+    test("should edit a device successfully", async ({ page }) => {
         const deviceData = generateRandomDeviceData();
         await deviceManagementPage.addDevice(deviceData);
         await page.waitForTimeout(2000);
@@ -58,7 +37,7 @@ test.describe("Admin Panel - Device Management Tests", () => {
     });
 
     // Search Device
-    test("should search for a device successfully", async () => {
+    test("should search for a device successfully", async ({ page }) => {
         const deviceData = generateRandomDeviceData();
         await deviceManagementPage.addDevice(deviceData);
         await page.waitForTimeout(2000);
@@ -69,7 +48,7 @@ test.describe("Admin Panel - Device Management Tests", () => {
     });
 
     // Delete Device
-    test("should delete a device successfully", async () => {
+    test("should delete a device successfully", async ({ page }) => {
         const deviceData = generateRandomDeviceData();
         await deviceManagementPage.addDevice(deviceData);
         await page.waitForTimeout(2000);

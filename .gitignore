@@ -8,6 +8,7 @@ node_modules/
 /playwright/.auth/
 /allure-report
 /allure-results
+auth/
 /.playwright-mcp
 /.github
 /.vscode

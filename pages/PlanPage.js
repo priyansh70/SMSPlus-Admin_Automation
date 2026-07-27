@@ -38,6 +38,7 @@ export default class PlanPage extends BasePage {
     // Table search
     this.tablePlanNameInput = page
       .getByRole("textbox", {
+
         name: "Plan Name",
       })
       .first();
@@ -74,15 +75,20 @@ export default class PlanPage extends BasePage {
       await this.tablePlanTitleInput.waitFor({ state: "visible" });
       await this.tablePlanTitleInput.type(planTitle);
     }
+    if (planTitle) {
+      if (this.searchButton) {
+        await this.searchButton.waitFor({ state: 'visible' });
+        await this.searchButton.click();
+      } else {
+        await this.tablePlanTitleInput.first().press('Enter');
+      }
+    }
 
-    await this.tablePlanTitleInput.first().press("Enter");
     await this.page.waitForLoadState("networkidle", { timeout: 30000 });
+    const rowLocator = this.page.locator('table tbody tr').filter({ hasText: planTitle });
+    await rowLocator.first().waitFor({ state: 'visible', timeout: 15000 });
 
-    // Clear input for unique identifier for verify results, if description is used for search
     if (planTitle) await this.tablePlanTitleInput.first().clear();
-    await this.page.getByText(planTitle).first().waitFor({ state: "visible" });
-
-    await this.page.waitForTimeout(1000); // Wait for search results to be fully rendered
   }
 
   // fill form fields
@@ -99,7 +105,8 @@ export default class PlanPage extends BasePage {
     await this.monthlyPriceInput.type(monthlyPrice);
 
     await this.yearlyPriceInput.clear();
-    await this.yearlyPriceInput.type(yearlyPrice);  }
+    await this.yearlyPriceInput.type(yearlyPrice);
+  }
 
   //   Edit Plan
   async editPlanDetails(planDetail) {

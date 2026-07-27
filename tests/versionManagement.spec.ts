@@ -1,18 +1,7 @@
-import {
-  test,
-  expect,
-  chromium,
-  Browser,
-  BrowserContext,
-  Page,
-} from "@playwright/test";
+import { test, expect } from "@playwright/test";
 import VersionManagementPage from "../pages/VersionManagementPage";
-import loginAdmin from "../helpers/loginAdmin";
 import { generateVersionData } from "../helpers/utils";
 
-let browser: Browser;
-let context: BrowserContext;
-let page: Page;
 let versionManagementPage: VersionManagementPage;
 
 const versionData = generateVersionData();
@@ -20,21 +9,10 @@ const versionData = generateVersionData();
 test.describe("Admin Panel - Version Management Tests", () => {
   test.describe.configure({ mode: "serial" });
 
-  test.beforeAll(async () => {
-    browser = await chromium.launch();
-    context = await browser.newContext();
-    page = await context.newPage();
-    await loginAdmin(page);
+  test.beforeEach(async ({ page }) => {
     versionManagementPage = new VersionManagementPage(page);
-  });
-
-  test.beforeEach(async () => {
+    await versionManagementPage.goto(process.env.ADMIN_PANEL_URL);
     await versionManagementPage.goToVersionManagement();
-    await page.waitForLoadState("networkidle", { timeout: 30000 });
-  });
-
-  test.afterAll(async () => {
-    await browser.close();
   });
 
   // Add Version
@@ -47,7 +25,7 @@ test.describe("Admin Panel - Version Management Tests", () => {
       .waitFor({ state: "visible" });
   });
 
-  test("should show validation feedback when required version fields are empty", async () => {
+  test("should show validation feedback when required version fields are empty", async ({ page }) => {
     await versionManagementPage.clickAddButton();
     await versionManagementPage.saveButton.click();
 
@@ -55,7 +33,7 @@ test.describe("Admin Panel - Version Management Tests", () => {
   });
 
   // Search Version
-  test("should search for a version successfully", async () => {
+  test("should search for a version successfully", async ({ page }) => {
     await versionManagementPage.searchInTable(versionData.version);
 
     // Add assertions to verify the search results are correct
@@ -63,8 +41,8 @@ test.describe("Admin Panel - Version Management Tests", () => {
   });
 
   // Download Version
-  test("should download a version successfully", async () => {
-    
+  test("should download a version successfully", async ({ page }) => {
+
     await versionManagementPage.searchInTable(versionData.version);
 
     const downloadPromise = page.waitForEvent("download");

@@ -1,4 +1,4 @@
-import BasePage from "./BasePage";
+import BasePage from "./BasePage.js";
 
 export default class CmsPage extends BasePage {
     constructor(page) {
@@ -137,30 +137,28 @@ export default class CmsPage extends BasePage {
         /** @type {{ title?: string, key?: string }} */
         const { title, key } = params;
         const searchValue = title || key;
-
         if (!searchValue) {
             throw new Error("searchInTable requires either a title or key value to search.");
         }
 
-        if (title) {
-            await this.tableTitleInput.waitFor({ state: "visible" });
-            await this.tableTitleInput.click();
-            await this.tableTitleInput.fill(title);
-            await this.tableTitleInput.press("Enter");
+        const input = title ? this.tableTitleInput : this.tableKeyInput;
+        await input.waitFor({ state: "visible" });
+        await input.fill(searchValue);
+
+        if (this.searchButton) {
+            await this.searchButton.waitFor({ state: "visible" });
+            await this.searchButton.click();
         } else {
-            await this.tableKeyInput.waitFor({ state: "visible" });
-            await this.tableKeyInput.click();
-            await this.tableKeyInput.fill(key);
-            await this.tableKeyInput.press("Enter");
+            await input.press("Enter");
         }
 
         await this.page.waitForLoadState("networkidle", { timeout: 30000 });
 
-        if (title) await this.tableTitleInput.first().clear();
-        if (key) await this.tableKeyInput.first().clear();
+        const rowLocator = this.page.locator('table tbody tr').filter({ hasText: searchValue });
+        await rowLocator.first().waitFor({ state: 'visible', timeout: 15000 });
 
-        await this.page.getByText(searchValue).first().waitFor({ state: "visible" });
-        await this.page.waitForTimeout(1000); // Wait for search results to load
+        // clear filter to avoid side-effects
+        await input.clear();
     }
 }
 

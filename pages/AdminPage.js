@@ -27,19 +27,15 @@ export default class AdminPage extends BasePage {
     this.addButton = page.getByRole("button", { name: /add|update/i });
 
     // Table search
-    this.tableFirstNameInput = page
-      .locator("#adminDataTable")
-      .getByRole("textbox", { name: "First Name" });
-    this.tableLastNameInput = page
-      .locator("#adminDataTable")
-      .getByRole("textbox", { name: "Last Name" });
-    this.tableEmailInput = page
-      .locator("#adminDataTable")
-      .getByRole("textbox", { name: "Email" });
+    this.tableFirstNameInput = page.locator('input[name="FirstName"]').first();
+    this.tableLastNameInput = page.locator('input[name="LastName"]').first();
+    this.tableEmailInput = page.locator('input[name="Email"]').first();
+    this.searchButton = page.locator("a.filter-submit").first();
 
     // Actions Buttons In Table
     this.editButton = page.locator('a[title="Edit"]').first();
     this.deleteButton = page.locator('a[title="Delete"]').first();
+    this.searchButton = page.locator("a.filter-submit").first();
     this.confirmDeleteButton = page.getByRole("button", {
       name: /confirm delete|delete|'Yes, Delete It'/i,
     });
@@ -138,35 +134,53 @@ export default class AdminPage extends BasePage {
     await this.clickAddLink();
     await this.fillAdminForm(admin);
     await this.clickAddButton();
+    await this.waitForSuccessMessage();
   }
 
   async editAdmin(admin) {
     await this.fillAdminForm(admin, "edit");
     await this.clickAddButton();
+    await this.waitForSuccessMessage();
+  }
+
+  async waitForSuccessMessage() {
+    await this.successMessage.first().waitFor({ state: "visible", timeout: 15000 });
   }
 
   // ---------- Table Search ----------
   async searchInTable({ firstName, lastName, email }) {
+    if (!firstName && !lastName && !email) {
+      throw new Error("searchInTable requires at least one search parameter.");
+    }
+
     if (firstName) {
       await this.tableFirstNameInput.waitFor({ state: "visible" });
-      await this.tableFirstNameInput.type(firstName);
+      await this.tableFirstNameInput.fill(firstName);
     }
 
     if (lastName) {
       await this.tableLastNameInput.waitFor({ state: "visible" });
-      await this.tableLastNameInput.type(lastName);
+      await this.tableLastNameInput.fill(lastName);
     }
+
     if (email) {
       await this.tableEmailInput.waitFor({ state: "visible" });
-      await this.tableEmailInput.type(email);
+      await this.tableEmailInput.fill(email);
     }
-    await this.tableEmailInput.first().press("Enter");
 
-    // Clear input for unique identifier for verify results, if email is used for search
-    if (email) await this.tableEmailInput.first().clear();
-    await this.page.getByText(email).first().waitFor({ state: "visible" });
+    await this.searchButton.waitFor({ state: "visible" });
+    await this.searchButton.click();
 
-    await this.page.waitForTimeout(1000); // Wait for table to update
+    const expectedText = email || firstName || lastName;
+    const rowLocator = this.page
+      .locator("#adminDataTable tbody tr")
+      .filter({ hasText: expectedText });
+
+    await rowLocator.first().waitFor({ state: "visible", timeout: 20000 });
+    // clear any filters used to avoid side-effects for following tests
+    if (firstName) await this.tableFirstNameInput.clear();
+    if (lastName) await this.tableLastNameInput.clear();
+    if (email) await this.tableEmailInput.clear();
   }
 
   async deleteAdmin() {

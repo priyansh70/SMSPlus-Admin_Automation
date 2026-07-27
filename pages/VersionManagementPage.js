@@ -1,5 +1,4 @@
-import { expect } from "playwright";
-import BasePage from "./BasePage";
+import BasePage from "./BasePage.js";
 
 export default class VersionManagementPage extends BasePage {
   constructor(page) {
@@ -78,7 +77,7 @@ export default class VersionManagementPage extends BasePage {
 
   // Fill Form
   async fillForm(versionData) {
-    console.log("Filling form with data:", versionData);
+
     if (versionData.version) {
       await this.versionInput.waitFor({ state: "visible" });
       await this.versionInput.click();
@@ -106,10 +105,17 @@ export default class VersionManagementPage extends BasePage {
   async searchInTable(searchInput) {
     if (searchInput) {
       await this.tableVersionInput.type(searchInput, { delay: 100 });
-      await this.tableVersionInput.press("Enter");
-      await this.tableVersionInput.clear();
+      // Attempt to use any available search button, otherwise press Enter
+      if (this.searchButton) {
+        await this.searchButton.waitFor({ state: 'visible' });
+        await this.searchButton.click();
+      } else {
+        await this.tableVersionInput.press("Enter");
+      }
       await this.page.waitForLoadState("networkidle", { timeout: 30000 });
-      await this.page.waitForTimeout(1000); // Wait for search results to be fully rendered
+      const rowLocator = this.page.locator('table tbody tr').filter({ hasText: searchInput });
+      await rowLocator.first().waitFor({ state: 'visible', timeout: 15000 });
+      await this.tableVersionInput.clear();
     }
   }
 }
