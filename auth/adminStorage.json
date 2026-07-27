@@ -1,0 +1,25 @@
+{
+  "cookies": [
+    {
+      "name": ".AspNetCore.Antiforgery.dRVBr8Te-Qo",
+      "value": "CfDJ8NS8_5NdIR1BqN1lgcz24UTrjX4_lN-PBf6Bn4DgjY-k-VETv8V0y-DEbzcbyydpNOfkU9k3lK9gMVObJsICBzM1S7xvoeUNdCQpOjVAoFNmznd69Kiys_EVVgVPDIF-TjJ4h8lkqo91YWwGEhLze4E",
+      "domain": "smsplusapp-dev.evdpl.com",
+      "path": "/",
+      "expires": -1,
+      "httpOnly": true,
+      "secure": false,
+      "sameSite": "Strict"
+    },
+    {
+      "name": ".AspNetCore.Identity.Application",
+      "value": "CfDJ8NS8_5NdIR1BqN1lgcz24UQvvR_PzQfeo89cJg3AlsDiIhD5noUa7xxT48r200RzTWJSQ-S4_V9y39cf1ROx3aUavNr0z0ImGJMZmh2annvpLDaVMUZwPC6fI3Z8-jvvOIHuPH1_1ujGg1_QOWoRCSW8q9Kspz5uFUR8c8HBi8NkHLKQbxxwEvHJkHjj1t0Hs22t2FzmTFrxsfKflejkRpS1X7AQGGu_6v6ThhDqi_mOdCqziWIOMgDewHb-c9NdFGYaWNrjb5_pNtSYB0yiD01krl7toh82p96u4-YP1R9BNfW0OdESzqC3zabw-p91LE_ma8KzuofsiWgVCp9qIP1oujxJNON_-bG3MnXr7zVlqU5SYvGZkw3XYRU63se-pdKU2o9Ew0g-rycXD71gZIqEz-R54FvYgVTr2BSEh3I_i-0coiRa-99rmwgCFC2Qv5tQIAwXuj0uv7_V2uujFL-twEXecRrQhoiFiyjK4c3xBlwLKhaZdMW46EAWFFXG72m29upVIO3KFyKASNFmWLDSqWsLaJOd4eIycB8rn7NaDSJS7w7aQdOn3_pcOp1Ef9xqZo_b4wtnzLrWSab_B5xFqtCxaWf4M6NazyOHBZKJWpbWBaHSDX_lHtlgyqkWI_s_Ifp5irqftsJ_zyToAz2GdJ5Rwmkda7S0v7PTIc1CbD2qM3JuKnenqNw21tApdqtX4yQ-8tnOccFHlX4-PWNXRlyxrx0IYF6fOT-etnPVPjrfbMNNm1_TVXRnMRtI9YqbG1zJ228qvhdP0wJcj1PMMY596whmrw1CxVXQEQ6BJk3xfCiP8ird0rVQKiwKpkMx87i0qCfrIOFk5oqYdpZ8gGIwJmQqt_GdmDl28ejr",
+      "domain": "smsplusapp-dev.evdpl.com",
+      "path": "/",
+      "expires": -1,
+      "httpOnly": true,
+      "secure": true,
+      "sameSite": "None"
+    }
+  ],
+  "origins": []
+}

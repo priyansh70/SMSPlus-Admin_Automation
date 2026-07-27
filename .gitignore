@@ -9,7 +9,6 @@ node_modules/
 /allure-report
 /allure-results
 /.playwright-mcp
-/.github
 /.vscode
 TEST_STATUS_REPORT.md
 POM_STRUCTURE.md
