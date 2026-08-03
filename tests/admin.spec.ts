@@ -1,43 +1,21 @@
-import {
-  test,
-  expect,
-  chromium,
-  Browser,
-  BrowserContext,
-  Page,
-} from "@playwright/test";
+import { test, expect } from "@playwright/test";
 import AdminPage from "../pages/AdminPage";
-import { genereteAdminDetails } from "../helpers/utils";
-import loginAdmin from "../helpers/loginAdmin";
+import { generateAdminDetails } from "../helpers/utils";
 
-let browser: Browser;
-let context: BrowserContext;
-let page: Page;
 let adminPage: AdminPage;
 
 test.describe("Admin Panel Tests", () => {
-  
-  test.beforeAll(async () => {
-    browser = await chromium.launch();
-    context = await browser.newContext();
-    page = await context.newPage();
-    await loginAdmin(page);
+  test.beforeEach(async ({ page }) => {
     adminPage = new AdminPage(page);
-  });
-
-  test.beforeEach(async () => {
+    await adminPage.goto(process.env.ADMIN_PANEL_URL);
     await adminPage.goToAdminManagement();
     await page.waitForLoadState("networkidle", { timeout: 30000 });
-  });
-
-  test.afterAll(async () => {
-    await browser.close();
   });
 
   // Add Admin Test
   test("Add Admin Test - Create a new admin user and verify success message", async () => {
     // Generate a new admin user with random details and fill the form 
-    const adminDetails = genereteAdminDetails();
+    const adminDetails = generateAdminDetails();
 
     await adminPage.clickAddLink();
     await adminPage.fillAdminForm(adminDetails);
@@ -47,15 +25,15 @@ test.describe("Admin Panel Tests", () => {
   });
 
   // Edit Admin Test
-  test("Edit Admin Test - Edit an existing admin user and verify success message", async () => {
-    const adminDetails = genereteAdminDetails();
+  test("Edit Admin Test - Edit an existing admin user and verify success message", async ({ page }) => {
+    const adminDetails = generateAdminDetails();
     await adminPage.CreateAdmin(adminDetails);
 
     await adminPage.searchInTable(adminDetails);
     await page.waitForLoadState("networkidle", { timeout: 30000 });
     await adminPage.clickEdit();
 
-    const updatedDetails = genereteAdminDetails();
+    const updatedDetails = generateAdminDetails();
 
     await adminPage.editAdmin(updatedDetails);
 
@@ -63,8 +41,8 @@ test.describe("Admin Panel Tests", () => {
   });
 
   // Search Admin Test
-  test("Search Admin Test - Search for an admin user and verify results", async () => {
-    const adminDetails = genereteAdminDetails();
+  test("Search Admin Test - Search for an admin user and verify results", async ({ page }) => {
+    const adminDetails = generateAdminDetails();
     await adminPage.CreateAdmin(adminDetails);
 
     await adminPage.searchInTable(adminDetails);
@@ -81,7 +59,7 @@ test.describe("Admin Panel Tests", () => {
 
   // Delete Admin Test
   test("Delete Admin Test - Delete an existing admin user and verify success message", async () => {
-    const adminDetails = genereteAdminDetails();
+    const adminDetails = generateAdminDetails();
     await adminPage.CreateAdmin(adminDetails);
 
     await adminPage.searchInTable(adminDetails);

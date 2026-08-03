@@ -1,17 +1,6 @@
-import {
-  test,
-  expect,
-  chromium,
-  Browser,
-  BrowserContext,
-  Page,
-} from "@playwright/test";
+import { test, expect } from "@playwright/test";
 import UserPage from "../pages/UserPage";
-import loginAdmin from "../helpers/loginAdmin";
 
-let browser: Browser;
-let context: BrowserContext;
-let page: Page;
 let userPage: UserPage;
 
 const userData = {
@@ -23,21 +12,11 @@ const userData = {
 
 test.describe("Admin Panel - User Management Tests", () => {
 
-  test.beforeAll(async () => {
-    browser = await chromium.launch();
-    context = await browser.newContext();
-    page = await context.newPage();
-    await loginAdmin(page);
+  test.beforeEach(async ({ page }) => {
     userPage = new UserPage(page);
-  });
-
-  test.beforeEach(async () => {
+    await userPage.goto(process.env.ADMIN_PANEL_URL);
     await userPage.goToUserManagement();
     await page.waitForLoadState("networkidle", { timeout: 30000 });
-  });
-
-  test.afterAll(async () => {
-    await browser.close();
   });
 
   // Edit first User of the table
@@ -49,7 +28,7 @@ test.describe("Admin Panel - User Management Tests", () => {
   });
 
   // Search User - by passing user details
-  test("should search for a user successfully", async () => {
+  test("should search for a user successfully", async ({ page }) => {
     await userPage.searchInTable(userData);
 
     // Add assertions to verify the search results are correct
@@ -65,7 +44,7 @@ test.describe("Admin Panel - User Management Tests", () => {
   });
 
   // Search User Test - without passing any details (should search by default values of the first row)
-  test("should search for a user successfully - without passing anything", async () => {
+  test("should search for a user successfully - without passing anything", async ({ page }) => {
     await userPage.searchInTable();
     
     // Add assertions to verify the search results are correct

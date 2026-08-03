@@ -23,6 +23,12 @@ Comprehensive guide for the Playwright-based end-to-end test automation in this 
 npm install
 ```
 
+Install Playwright browsers (recommended):
+
+```
+npm run prepare
+```
+
 2. Add environment variables
 
 - Copy or create a `.env` file at the repository root and add required variables (API URLs, credentials, etc.). The repo includes a `.env` placeholder.
@@ -53,6 +59,8 @@ npx playwright test --project=chromium
 npx playwright show-report
 ```
 
+Note: The `tests/admin.spec.ts` interacts with the live admin data; run it intentionally when you're ready (it's not executed by default by automation helpers).
+
 ## Allure reporting
 
 This project records Allure-compatible results into `allure-results/` (configured in `playwright.config.ts`). To generate an Allure report, install the Allure CLI (https://docs.qameta.io/allure/) and run:
@@ -76,7 +84,7 @@ See `playwright.config.ts` for details. Key configuration in this repository:
 
 ## Scripts
 
-There are no predefined `npm` scripts in `package.json`. Recommended scripts you may add to `package.json`:
+This repository includes npm scripts for common tasks. Run them using `npm run <script>`.
 
 ```json
 {
@@ -95,6 +103,7 @@ There are no predefined `npm` scripts in `package.json`. Recommended scripts you
 - `package.json` - Node project manifest and dependencies
 - `playwright.config.ts` - Playwright test configuration
 - `.env` - Environment variables (not committed; create locally)
+- `.env.example` - sample environment file with required variables
 - `tests/` - Playwright test specs
 - `helpers/` - Helper utilities and test helpers (custom functions)
 - `pages/` - Page objects and selectors

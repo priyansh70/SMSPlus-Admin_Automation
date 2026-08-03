@@ -1,7 +1,4 @@
 import LoginPage from "../pages/LoginPage";
-import { configDotenv } from "dotenv";
-
-configDotenv();
 
 export default async function loginAdmin(page) {
   const loginPage = new LoginPage(page);

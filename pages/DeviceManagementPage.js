@@ -1,4 +1,4 @@
-import BasePage from "./BasePage";
+import BasePage from "./BasePage.js";
 
 export default class DeviceManagementPage extends BasePage {
     constructor(page) {
@@ -121,10 +121,9 @@ export default class DeviceManagementPage extends BasePage {
         await this.tableDeviceNameInput.first().press("Enter");
         await this.page.waitForLoadState("networkidle", { timeout: 30000 });
 
-        // Clear input for unique identifier for verify results
-        if (deviceName) await this.tableDeviceNameInput.clear();
-        await this.page.getByText(deviceName).first().waitFor({ state: "visible" });
+        const rowLocator = this.page.locator('table tbody tr').filter({ hasText: deviceName });
+        await rowLocator.first().waitFor({ state: 'visible', timeout: 15000 });
 
-        await this.page.waitForTimeout(1000); // Wait for search results to load
+        if (deviceName) await this.tableDeviceNameInput.clear();
     }
 }

@@ -1,18 +1,19 @@
 // @ts-check
 import { defineConfig, devices } from "@playwright/test";
+import { config as dotenvConfig } from "dotenv";
+
+dotenvConfig();
 
 /**
  * Read environment variables from file.
  * https://github.com/motdotla/dotenv
  */
-// import dotenv from 'dotenv';
-// import path from 'path';
-// dotenv.config({ path: path.resolve(__dirname, '.env') });
 
 /**
  * @see https://playwright.dev/docs/test-configuration
  */
 export default defineConfig({
+  globalSetup: './scripts/global-setup.js',
   timeout: 40000,
   testDir: "./tests",
   /* Run tests in files in parallel */
@@ -22,7 +23,7 @@ export default defineConfig({
   /* Retry on CI only */
   retries: process.env.CI ? 2 : 0,
   /* Opt out of parallel tests on CI. */
-  workers: 1,
+  workers: process.env.CI ? 2 : 4,
   /* Reporter to use. See https://playwright.dev/docs/test-reporters */
   reporter: [
     ["html"],
@@ -30,6 +31,8 @@ export default defineConfig({
   ],
 
   use: {
+    // Use the storageState produced by globalSetup for authenticated sessions
+    storageState: 'auth/adminStorage.json',
     screenshot: "only-on-failure",
     video: {
       mode: "retain-on-failure",

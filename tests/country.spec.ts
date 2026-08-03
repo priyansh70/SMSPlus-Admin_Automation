@@ -1,45 +1,19 @@
-import {
-  test,
-  expect,
-  chromium,
-  Browser,
-  BrowserContext,
-  Page,
-} from "@playwright/test";
+import { test, expect } from "@playwright/test";
 import CountryPage from "../pages/CountryPage";
-import loginAdmin from "../helpers/loginAdmin";
+import { generateRandomCountryData } from "../helpers/utils";
 
-let browser: Browser;
-let context: BrowserContext;
-let page: Page;
 let countryPage: CountryPage;
 
-const countryData = {
-  countryName: "Automated Country",
-  countryCode: "AC",
-  countryPhoneCode: "14",
-  countryStatus: "InActive",
-};
-
-const updatedCountryData = {
-  countryName: "Updated Automated Country",
-  countryCode: "AC",
-  countryPhoneCode: "14",
-  countryStatus: "InActive",
-};
+const countryData = generateRandomCountryData();
+const updatedCountryData = { ...countryData };
+updatedCountryData.countryName = "Automated Updated " + countryData.countryName;
 
 test.describe("Admin Panel - Country Tests", () => {
   test.describe.configure({ mode: "serial" });
 
-  test.beforeAll(async () => {
-    browser = await chromium.launch();
-    context = await browser.newContext();
-    page = await context.newPage();
-    await loginAdmin(page);
+  test.beforeEach(async ({ page }) => {
     countryPage = new CountryPage(page);
-  });
-
-  test.beforeEach(async () => {
+    await countryPage.goto(process.env.ADMIN_PANEL_URL);
     await countryPage.goToCountryManagement();
     await page.waitForLoadState("networkidle", { timeout: 30000 });
   });
