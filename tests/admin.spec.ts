@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 import AdminPage from "../pages/AdminPage";
-import { genereteAdminDetails } from "../helpers/utils";
+import { generateAdminDetails } from "../helpers/utils";
 
 let adminPage: AdminPage;
 
@@ -15,7 +15,7 @@ test.describe("Admin Panel Tests", () => {
   // Add Admin Test
   test("Add Admin Test - Create a new admin user and verify success message", async () => {
     // Generate a new admin user with random details and fill the form 
-    const adminDetails = genereteAdminDetails();
+    const adminDetails = generateAdminDetails();
 
     await adminPage.clickAddLink();
     await adminPage.fillAdminForm(adminDetails);
@@ -26,14 +26,14 @@ test.describe("Admin Panel Tests", () => {
 
   // Edit Admin Test
   test("Edit Admin Test - Edit an existing admin user and verify success message", async ({ page }) => {
-    const adminDetails = genereteAdminDetails();
+    const adminDetails = generateAdminDetails();
     await adminPage.CreateAdmin(adminDetails);
 
     await adminPage.searchInTable(adminDetails);
     await page.waitForLoadState("networkidle", { timeout: 30000 });
     await adminPage.clickEdit();
 
-    const updatedDetails = genereteAdminDetails();
+    const updatedDetails = generateAdminDetails();
 
     await adminPage.editAdmin(updatedDetails);
 
@@ -42,7 +42,7 @@ test.describe("Admin Panel Tests", () => {
 
   // Search Admin Test
   test("Search Admin Test - Search for an admin user and verify results", async ({ page }) => {
-    const adminDetails = genereteAdminDetails();
+    const adminDetails = generateAdminDetails();
     await adminPage.CreateAdmin(adminDetails);
 
     await adminPage.searchInTable(adminDetails);
@@ -59,7 +59,7 @@ test.describe("Admin Panel Tests", () => {
 
   // Delete Admin Test
   test("Delete Admin Test - Delete an existing admin user and verify success message", async () => {
-    const adminDetails = genereteAdminDetails();
+    const adminDetails = generateAdminDetails();
     await adminPage.CreateAdmin(adminDetails);
 
     await adminPage.searchInTable(adminDetails);

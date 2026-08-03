@@ -1,21 +1,12 @@
 import { test, expect } from "@playwright/test";
 import CountryPage from "../pages/CountryPage";
+import { generateRandomCountryData } from "../helpers/utils";
 
 let countryPage: CountryPage;
 
-const countryData = {
-  countryName: "Automated Country",
-  countryCode: "AC",
-  countryPhoneCode: "14",
-  countryStatus: "InActive",
-};
-
-const updatedCountryData = {
-  countryName: "Updated Automated Country",
-  countryCode: "AC",
-  countryPhoneCode: "14",
-  countryStatus: "InActive",
-};
+const countryData = generateRandomCountryData();
+const updatedCountryData = { ...countryData };
+updatedCountryData.countryName = "Automated Updated " + countryData.countryName;
 
 test.describe("Admin Panel - Country Tests", () => {
   test.describe.configure({ mode: "serial" });
