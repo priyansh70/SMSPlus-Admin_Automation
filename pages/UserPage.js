@@ -95,10 +95,10 @@ export default class UserPage extends BasePage {
 
     if (isNoArgs) {
       // Get first row's email to use as the search identifier
-   
+
       const firstRowEmail = await this.page
         .locator("#userDataTable tbody tr:first-child td:nth-child(4)")
-        .innerText();   
+        .innerText();
 
       await this.tableEmailInput.waitFor({ state: "visible" });
       await this.tableEmailInput.type(firstRowEmail.trim());

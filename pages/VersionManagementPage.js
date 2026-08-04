@@ -104,7 +104,9 @@ export default class VersionManagementPage extends BasePage {
   // Search In Table
   async searchInTable(searchInput) {
     if (searchInput) {
-      await this.tableVersionInput.type(searchInput, { delay: 100 });
+      await this.tableNotesInput.waitFor({ state: "visible" });
+      await this.tableNotesInput.click()
+      await this.tableVersionInput.fill(searchInput);
       // Attempt to use any available search button, otherwise press Enter
       if (this.searchButton) {
         await this.searchButton.waitFor({ state: 'visible' });
@@ -115,7 +117,7 @@ export default class VersionManagementPage extends BasePage {
       await this.page.waitForLoadState("networkidle", { timeout: 30000 });
       const rowLocator = this.page.locator('table tbody tr').filter({ hasText: searchInput });
       await rowLocator.first().waitFor({ state: 'visible', timeout: 15000 });
-      await this.tableVersionInput.clear();
+      // await this.tableVersionInput.clear();
     }
   }
 }

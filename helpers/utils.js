@@ -171,7 +171,7 @@ export function generateCmsData() {
 export function generateVersionData() {
   const suffix = `${Math.random().toString(36).replace(/[^a-z]/g, "").substring(0, 8)}`;
   return {
-    version: `3.0.${Math.floor(Math.random() * 100)}`,
+    version: `3.0.${Math.floor(Math.random() * 90) + 10}`,
     // versionType: faker.helpers.arrayElement(["With Registration", "Without Registration"]),
     versionType: "Without Registration",
     apkFilePath: "test-app.apk",
