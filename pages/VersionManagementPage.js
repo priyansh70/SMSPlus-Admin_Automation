@@ -32,7 +32,7 @@ export default class VersionManagementPage extends BasePage {
     this.clearButton = page.getByRole("button", { name: /clear/i });
 
     // Table search placeholders
-    this.tableVersionInput = page.getByPlaceholder(/Version/i).first();
+    this.tableVersionInput = page.getByRole('textbox', { name: /version/i }).first()
     this.tableUploadedDateInput = page
       .getByPlaceholder(/MM\/DD\/YYYY/i)
       .first();

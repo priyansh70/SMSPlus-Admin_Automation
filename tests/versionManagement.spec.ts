@@ -15,6 +15,14 @@ test.describe("Admin Panel - Version Management Tests", () => {
     await versionManagementPage.goToVersionManagement();
   });
 
+  // Validation
+  test("should show validation feedback when required version fields are empty", async ({ page }) => {
+    await versionManagementPage.clickAddButton();
+    await versionManagementPage.saveButton.click();
+
+    await expect(page.getByText(/is required/i).first()).toBeVisible();
+  });
+
   // Add Version
   test("should add a version successfully", async () => {
     test.setTimeout(120000); // 2 minutes
@@ -23,13 +31,6 @@ test.describe("Admin Panel - Version Management Tests", () => {
     await versionManagementPage.successMessage
       .first()
       .waitFor({ state: "visible" });
-  });
-
-  test("should show validation feedback when required version fields are empty", async ({ page }) => {
-    await versionManagementPage.clickAddButton();
-    await versionManagementPage.saveButton.click();
-
-    await expect(page.getByText(/is required/i).first()).toBeVisible();
   });
 
   // Search Version
